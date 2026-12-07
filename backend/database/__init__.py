@@ -1,1 +1,1 @@
-
+# SQLite connection helpers, schema and demo seed data
