@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Change password{% endblock %}
+{% block content %}
+<h1>Change password</h1>
+<form id="pw-form" class="card">
+  <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
+  <label for="new">New password (12-128 characters)</label><input id="new" type="password" autocomplete="new-password" required>
+  <label for="conf">Confirm new password</label><input id="conf" type="password" autocomplete="new-password" required>
+  <button type="submit">Update password</button><p id="msg" role="status"></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

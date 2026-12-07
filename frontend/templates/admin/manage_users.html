@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<form id="user-form" class="card">
+  <label for="n">Name</label><input id="n" required><label for="e">Email</label><input id="e" type="email" required>
+  <label for="r">Role</label><select id="r"><option value="student">Student</option><option value="staff">Staff</option></select>
+  <label for="p">Temporary password (12-128 characters)</label><input id="p" type="text" autocomplete="off" required>
+  <button type="submit">Create account</button><p id="msg" role="status"></p>
+</form>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

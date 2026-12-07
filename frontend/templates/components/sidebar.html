@@ -1,0 +1,5 @@
+{% set r = g.user['role'] %}
+<a href="/{{ r }}/dashboard">Dashboard</a>
+{% if r == 'student' %}<a href="/student/complaints">My complaints</a><a href="/tickets/new">New ticket</a>
+{% elif r == 'staff' %}<a href="/staff/assigned">Assigned</a>
+{% else %}<a href="/admin/complaints">Complaints</a><a href="/admin/users">Users</a><a href="/admin/categories">Categories</a>{% endif %}

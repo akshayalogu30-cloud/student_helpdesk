@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}New ticket{% endblock %}
+{% block content %}
+<h1>New ticket</h1>
+<form id="new-form" class="card">
+  <label for="cat">Category</label><select id="cat" required></select><span class="err" id="e-category_id"></span>
+  <label for="subject">Subject (5-100 characters)</label><input id="subject" maxlength="100"><span class="err" id="e-subject"></span>
+  <label for="desc">Description (10-2000 characters)</label><textarea id="desc" rows="6" maxlength="2000"></textarea><span class="err" id="e-description"></span>
+  <button type="submit">Submit</button><p id="msg" role="status"></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

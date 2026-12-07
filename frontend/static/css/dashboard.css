@@ -1,0 +1,4 @@
+.counts .badge{min-width:7rem;text-align:center}
+#timeline li{margin:.4rem 0}
+#actions{max-width:none}
+@media (max-width:480px){nav{gap:.4rem}th,td{padding:.35rem;font-size:.9rem}}

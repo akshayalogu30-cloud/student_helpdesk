@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Categories{% endblock %}
+{% block content %}<h1>Categories</h1><p>The starter set is fixed in this version.</p><ul id="cats"></ul>{% endblock %}
+{% block scripts %}<script>
+api('GET','/api/categories').then(c=>document.getElementById('cats').replaceChildren(...c.map(x=>{const l=document.createElement('li');l.textContent=x.name;return l;})));
+</script>{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ session.get('csrf', '') }}">
+<title>{% block title %}College Helpdesk{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head><body data-role="{{ g.user['role'] if g.user else '' }}" {% block bodyattr %}{% endblock %}>
+{% include "components/navbar.html" %}
+<main>{% block content %}{% endblock %}</main>
+{% include "components/footer.html" %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

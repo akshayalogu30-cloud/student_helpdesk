@@ -1,0 +1,8 @@
+<nav><strong>College Helpdesk</strong>
+{% if g.user %}
+  <a href="/tickets">All tickets</a>{% include "components/sidebar.html" %}
+  <a href="/account/password">Password</a>
+  <span class="grow"></span><span>{{ g.user['name'] }} ({{ g.user['role'] }})</span>
+  <button id="logout" type="button">Sign out</button>
+{% endif %}
+</nav>

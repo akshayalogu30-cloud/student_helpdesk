@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Ticket #{{ tid }}{% endblock %}
+{% block bodyattr %}data-ticket="{{ tid }}"{% endblock %}
+{% block content %}
+<h1 id="h">Ticket #{{ tid }}</h1>
+<p id="meta"></p><p id="desc" class="pre"></p>
+<h2>Timeline</h2><ol id="timeline"></ol>
+<section id="actions" class="card" hidden>
+  <h2>Actions</h2>
+  <div id="assign-box" hidden><label for="staff">Assign to</label><select id="staff"></select><button id="assign" type="button">Assign</button></div>
+  <label for="note">Note / reply (1-1000 characters; required to resolve or reopen)</label><textarea id="note" rows="3" maxlength="1000"></textarea>
+  <div class="filters" id="btns"></div><p id="msg" role="status"></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}
