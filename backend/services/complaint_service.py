@@ -9,9 +9,9 @@ TRANSITIONS = {("open", "in_progress"): ("staff", False), ("in_progress", "resol
 PAGE_SIZE = 20
 
 def _scope(u):
-    if u["role"] == "student": return "t.student_id=?", [u["id"]]
-    if u["role"] == "staff": return "t.assigned_staff_id=?", [u["id"]]
-    return "1=1", []
+    if u["role"] == "student": return "t.student_id=? AND t.deleted_at IS NULL", [u["id"]]
+    if u["role"] == "staff": return "t.assigned_staff_id=? AND t.deleted_at IS NULL", [u["id"]]
+    return "t.deleted_at IS NULL", []
 
 BASE = ("SELECT t.*, c.name AS category, s.name AS assignee FROM tickets t "
         "JOIN categories c ON c.id=t.category_id LEFT JOIN users s ON s.id=t.assigned_staff_id ")
@@ -120,3 +120,12 @@ def change_status(u, tid, new, note):
         _event(db, tid, u["id"], "status_changed", fs=t["status"], ts=new, note=note)
         _touch(db, tid)
         return _summary(_fetch(db, u, tid))
+        def delete_ticket(u, tid):
+    """Soft delete: only the owning student, only while Open. Rows stay for history."""
+    with write_tx() as db:
+        t = _fetch(db, u, tid)
+        if u["role"] != "student" or t["student_id"] != u["id"]:
+            raise ApiError(403, "forbidden", "You cannot delete this ticket")
+        if t["status"] != "open":
+            raise ApiError(409, "invalid_state", "Only Open tickets can be deleted")
+        db.execute("UPDATE tickets SET deleted_at=? WHERE id=?", (now(), tid))

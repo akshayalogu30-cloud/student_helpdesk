@@ -56,3 +56,8 @@ def student_dashboard(): return render_template("student/dashboard.html")
 @bp.get("/student/complaints")
 @roles_required("student")
 def my_complaints(): return render_template("student/my_complaints.html")
+@bp.delete("/api/tickets/<int:tid>")
+@roles_required("student")
+def delete_ticket(tid):
+    svc.delete_ticket(g.user, tid)
+    return "", 204

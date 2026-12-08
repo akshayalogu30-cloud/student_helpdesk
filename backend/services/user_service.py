@@ -32,7 +32,7 @@ def set_active(uid, active):
     if active not in (True, False, 0, 1):
         raise ApiError(400, "invalid_field", "active must be true or false", {"active": "Invalid"})
     with write_tx() as db:
-        u = db.execute("SELECT * FROM users WHERE id=? AND role IN ('student','staff')", (uid,)).fetchone()
+        u = db.execute("SELECT 1 FROM tickets WHERE assigned_staff_id=? AND deleted_at IS NULL AND status IN ('open','in_progress')").fetchone()
         if not u:
             raise ApiError(404, "not_found", "Account not found")
         if not active and u["role"] == "staff" and db.execute(

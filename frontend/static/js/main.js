@@ -15,3 +15,8 @@ function cell(tr, text) { const td = document.createElement('td'); td.textConten
 const STATUS = {open: 'Open', in_progress: 'In progress', resolved: 'Resolved', closed: 'Closed'};
 const logout = document.getElementById('logout');
 if (logout) logout.onclick = async () => { await api('POST', '/api/logout'); location.href = '/login'; };
+function badge(parent, s) {
+  const b = document.createElement('span');
+  b.className = 'badge st-' + s; b.textContent = STATUS[s];
+  parent.appendChild(b); return b;
+}

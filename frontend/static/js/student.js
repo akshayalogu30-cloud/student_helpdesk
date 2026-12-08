@@ -12,11 +12,11 @@ async function loadQueue() {
   if ($('f-cat').value) q.set('category_id', $('f-cat').value);
   const d = await api('GET', '/api/tickets?' + q);
   $('counts').replaceChildren(...Object.entries(d.counts).map(([s, n]) => {
-    const b = document.createElement('span'); b.className = 'badge'; b.textContent = `${STATUS[s]}: ${n}`; return b; }));
+    const b = document.createElement('span'); b.className = 'badge st-' + s; b.textContent = `${STATUS[s]}: ${n}`; return b; }));
   $('rows').replaceChildren(...d.items.map(t => {
     const tr = document.createElement('tr'); cell(tr, '#' + t.id);
     const a = document.createElement('a'); a.href = '/tickets/' + t.id; a.textContent = t.subject; cell(tr, '').appendChild(a);
-    cell(tr, t.category); cell(tr, STATUS[t.status]); cell(tr, t.assignee || 'Unassigned'); cell(tr, t.updated_at); return tr; }));
+    cell(tr, t.category); badge(cell(tr, ''), t.status); cell(tr, t.assignee || 'Unassigned'); cell(tr, t.updated_at); return tr; }));
   $('empty').hidden = d.items.length > 0;
   const pages = Math.max(1, Math.ceil(d.total / d.page_size));
   $('pageinfo').textContent = `Page ${d.page} of ${pages}`;
@@ -47,7 +47,8 @@ if ($('new-form')) {
 async function loadDetail() {
   const id = document.body.dataset.ticket, t = await api('GET', '/api/tickets/' + id);
   $('h').textContent = `#${t.id} ${t.subject}`;
-  $('meta').textContent = `${t.category} | ${STATUS[t.status]} | Assignee: ${t.assignee || 'Unassigned'} | By ${t.student}`;
+ const m = $('meta'); m.replaceChildren(); badge(m, t.status);
+m.append(` ${t.category} · Assignee: ${t.assignee || 'Unassigned'} · By ${t.student}`);
   $('desc').textContent = t.description;
   $('timeline').replaceChildren(...t.timeline.map(x => {
     const li = document.createElement('li'); let s;
@@ -70,6 +71,15 @@ async function loadDetail() {
   if (!$('assign-box').hidden && !$('staff').options.length) {
     (await api('GET', '/api/admin/users')).filter(u => u.role === 'staff' && u.active).forEach(u => $('staff').add(new Option(u.name, u.id)));
     $('assign').onclick = () => act(() => api('PATCH', `/api/tickets/${id}/assignment`, {staff_id: +$('staff').value}));
+  }
+    if (role === 'student' && t.status === 'open') {
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'danger'; d.textContent = 'Delete ticket';
+    d.onclick = async () => {
+      if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = 'Click again to confirm delete'; return; }
+      try { await api('DELETE', '/api/tickets/' + id); location.href = '/tickets'; }
+      catch (er) { say(er.message, false); }
+    };
+    btns.appendChild(d);
   }
   $('actions').hidden = !btns.children.length && $('assign-box').hidden;
 }

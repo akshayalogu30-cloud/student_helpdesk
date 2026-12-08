@@ -29,4 +29,4 @@ CREATE INDEX IF NOT EXISTS ix_t_staff ON tickets(assigned_staff_id, updated_at);
 CREATE INDEX IF NOT EXISTS ix_t_status ON tickets(status, category_id);
 CREATE INDEX IF NOT EXISTS ix_c_ticket ON comments(ticket_id, created_at);
 CREATE INDEX IF NOT EXISTS ix_e_ticket ON ticket_events(ticket_id, created_at);
-INSERT OR IGNORE INTO categories(name) VALUES ('Facilities'),('IT'),('Library'),('Hostel'),('Other');
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT);

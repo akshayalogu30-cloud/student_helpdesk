@@ -1,2 +1,2 @@
-#login-form,#pw-form{margin:2rem auto}
-#login-form button,#pw-form button{margin-top:.5rem}
+#login-form,#pw-form{margin:1.5rem auto}
+#login-form button.primary,#pw-form button{margin-top:.6rem;padding:.75rem}

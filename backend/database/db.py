@@ -18,7 +18,9 @@ def close_db(e=None):
 def init_db():
     with open(os.path.join(os.path.dirname(__file__), "schema.sql")) as f:
         get_db().executescript(f.read())
-
+    db = get_db()
+    if "deleted_at" not in [r[1] for r in db.execute("PRAGMA table_info(tickets)")]:
+        db.execute("ALTER TABLE tickets ADD COLUMN deleted_at TEXT")
 @contextmanager
 def write_tx():
     """Single write transaction; state checks inside it see committed data only."""
