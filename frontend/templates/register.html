@@ -1,11 +1,16 @@
 {% extends "base.html" %}{% block title %}Change password{% endblock %}
 {% block content %}
-<h1>Change password</h1>
-<form id="pw-form" class="card">
-  <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
-  <label for="new">New password (12-128 characters)</label><input id="new" type="password" autocomplete="new-password" required>
-  <label for="conf">Confirm new password</label><input id="conf" type="password" autocomplete="new-password" required>
-  <button type="submit">Update password</button><p id="msg" role="status"></p>
-</form>
+<section class="dashboard-head password-head">
+  <div><p class="crumbs">Account &rsaquo; Security</p><p class="dashboard-eyebrow">ACCOUNT SECURITY</p><h1>Change password</h1><p class="dashboard-subtitle">Choose a password you have not used here before. You will use it the next time you sign in.</p></div>
+</section>
+<section class="password-panel">
+  <div class="password-guidance"><span class="password-icon" aria-hidden="true">&#128274;</span><div><strong>Keep your account secure</strong><p>Your new password must be 12–128 characters. Do not share it with anyone.</p></div></div>
+  <form id="pw-form" class="password-form">
+    <div class="password-field"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required></div>
+    <div class="password-field"><label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+    <div class="password-field"><label for="conf">Confirm new password</label><input id="conf" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+    <button type="submit">Update password</button><p id="msg" role="status" aria-live="polite"></p>
+  </form>
+</section>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

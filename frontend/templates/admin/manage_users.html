@@ -1,12 +1,23 @@
-{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% extends "base.html" %}{% block title %}User management{% endblock %}
 {% block content %}
-<h1>Users</h1>
-<form id="user-form" class="card">
-  <label for="n">Name</label><input id="n" required><label for="e">Email</label><input id="e" type="email" required>
-  <label for="r">Role</label><select id="r"><option value="student">Student</option><option value="staff">Staff</option></select>
-  <label for="p">Temporary password (12-128 characters)</label><input id="p" type="text" autocomplete="off" required>
-  <button type="submit">Create account</button><p id="msg" role="status"></p>
-</form>
-<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section class="dashboard-head">
+  <div><p class="crumbs">Admin &rsaquo; User management</p><p class="dashboard-eyebrow">ACCOUNT ADMINISTRATION</p><h1>Users</h1><p class="dashboard-subtitle">Create student and staff accounts, then manage account access from one place.</p></div>
+</section>
+
+<section class="admin-panel" aria-labelledby="create-user-heading">
+  <div class="section-heading"><div><h2 id="create-user-heading">Create an account</h2><p>New users will be asked to change their temporary password when they sign in.</p></div></div>
+  <form id="user-form" class="user-form">
+    <div class="user-field"><label for="n">Full name</label><input id="n" autocomplete="name" required></div>
+    <div class="user-field"><label for="e">School email</label><input id="e" type="email" autocomplete="email" required></div>
+    <div class="user-field"><label for="r">Account role</label><select id="r"><option value="student">Student</option><option value="staff">Staff</option></select></div>
+    <div class="user-field"><label for="p">Temporary password</label><input id="p" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><small>Use 12–128 characters. Share it privately.</small></div>
+    <div class="user-form-actions"><button type="submit">Create account</button><p id="msg" role="status" aria-live="polite"></p></div>
+  </form>
+</section>
+
+<section class="admin-panel user-list-panel" aria-labelledby="user-list-heading">
+  <div class="section-heading"><div><h2 id="user-list-heading">Student and staff accounts</h2><p>Activate or deactivate access as needed.</p></div></div>
+  <div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

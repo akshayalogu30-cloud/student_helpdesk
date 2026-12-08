@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}My profile{% endblock %}
+{% block content %}
+<section class="dashboard-head profile-head">
+  <div><p class="crumbs">Account &rsaquo; Profile</p><p class="dashboard-eyebrow">ACCOUNT SETTINGS</p><h1>My profile</h1><p class="dashboard-subtitle">Keep your name up to date so people know who they are working with.</p></div>
+</section>
+
+<section class="profile-layout" aria-label="Profile settings">
+  <div class="profile-card">
+    <div class="profile-card-heading"><span class="profile-avatar" aria-hidden="true">{{ g.user['name'][0]|upper }}</span><div><p class="dashboard-eyebrow">PROFILE DETAILS</p><h2 id="profile-name">{{ g.user['name'] }}</h2><p>Update the name shown across the helpdesk.</p></div></div>
+    <form id="profile-form" class="profile-form">
+      <div class="profile-field"><label for="profile-name-input">Display name</label><input id="profile-name-input" name="name" value="{{ g.user['name'] }}" maxlength="100" autocomplete="name" required><small>Use the name you want staff and students to see.</small></div>
+      <div class="profile-field"><label for="profile-email">Sign-in email</label><input id="profile-email" value="{{ g.user['email'] }}" readonly><small>For account safety, ask an administrator to change this address.</small></div>
+      <div class="profile-field"><label>Account type</label><span class="profile-role">{{ g.user['role']|capitalize }}</span></div>
+      <div class="profile-actions"><button type="submit">Save profile</button><p id="msg" role="status" aria-live="polite"></p></div>
+    </form>
+  </div>
+
+  <aside class="profile-security">
+    <span class="profile-security-icon" aria-hidden="true">&#128274;</span>
+    <h2>Account security</h2>
+    <p>Keep your sign-in details private and update your password if you think someone else knows it.</p>
+    <a class="action-link action-secondary" href="/account/password">Change password <span aria-hidden="true">&rarr;</span></a>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

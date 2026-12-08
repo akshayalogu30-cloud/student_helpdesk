@@ -11,7 +11,8 @@
     <label for="f-cat">Category</label><select id="f-cat"><option value="">All categories</option></select>
   </div>
   <div class="table-panel">
-    <div class="scroll"><table><thead><tr><th>ID</th><th>Subject</th><th>Category</th><th>Status</th><th>Assignee</th><th>Updated</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Subject</th><th>Category</th><th>Status</th><th>Assignee</th><th>Updated</th>{% if g.user['role'] == 'student' %}<th>Action</th>{% endif %}</tr></thead><tbody id="rows"></tbody></table></div>
+    <p id="queue-msg" class="queue-msg" role="status" aria-live="polite"></p>
     <p id="empty" hidden>No tickets match these filters. Try another status or category.</p>
     <div class="pagination"><span id="pageinfo" aria-live="polite"></span><div class="pagination-actions"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
   </div>

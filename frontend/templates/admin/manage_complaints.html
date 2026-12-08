@@ -1,3 +1,25 @@
-{% extends "base.html" %}{% block title %}Manage complaints{% endblock %}
-{% block content %}<h1>Manage complaints</h1><p>Open a ticket to assign or reassign it.</p>{% include "components/queue.html" %}{% endblock %}
+{% extends "base.html" %}{% block title %}Ticket management{% endblock %}
+{% block content %}
+<section class="dashboard-head">
+  <div><p class="crumbs">Admin &rsaquo; Ticket management</p><p class="dashboard-eyebrow">REQUEST OVERSIGHT</p><h1>Tickets</h1><p class="dashboard-subtitle">Review every request, check its owner and status, and open a ticket to assign or reassign it.</p></div>
+  <a class="action-link action-secondary" href="/tickets"><span aria-hidden="true">&#9776;</span> Open queue view</a>
+</section>
+
+<section class="dashboard-section" aria-labelledby="management-status-heading">
+  <div class="section-heading"><div><h2 id="management-status-heading">Requests by status</h2><p>A quick overview of ticket progress.</p></div></div>
+  <div id="counts" class="counts" aria-live="polite" aria-label="Ticket counts by status"></div>
+</section>
+
+<section class="dashboard-section" aria-labelledby="all-tickets-heading">
+  <div class="section-heading"><div><h2 id="all-tickets-heading">All requests</h2><p>Select a request to review its history or update its assignment.</p></div></div>
+  <div class="filters dashboard-filters">
+    <label for="f-status">Status</label>
+    <select id="f-status"><option value="">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
+    <label for="f-cat">Category</label><select id="f-cat"><option value="">All categories</option></select>
+  </div>
+  <div id="ticket-cards" class="management-grid" aria-live="polite"><p class="management-empty">Loading tickets…</p></div>
+  <div class="pagination management-pagination"><span id="pageinfo" aria-live="polite"></span><div class="pagination-actions"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
+  <p id="empty" class="management-empty" hidden>No tickets match these filters. Try another status or category.</p>
+</section>
+{% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

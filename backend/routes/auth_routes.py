@@ -1,7 +1,7 @@
 from flask import Blueprint, g, jsonify, redirect, render_template, request, session
 from database.db import get_db
 from middleware.authentication import login_required
-from services import auth_service
+from services import auth_service, user_service
 from utils.helpers import ApiError
 
 bp = Blueprint("auth", __name__)
@@ -23,6 +23,21 @@ def login_page():
 @login_required
 def password_page():
     return render_template("register.html")  # password-change form (no self-registration in this version)
+
+@bp.get("/account/profile")
+@login_required
+def profile_page():
+    return render_template("account/profile.html")
+
+@bp.get("/api/account/profile")
+@login_required
+def api_profile():
+    return jsonify(user_service.get_profile(g.user["id"]))
+
+@bp.patch("/api/account/profile")
+@login_required
+def api_update_profile():
+    return jsonify(user_service.update_profile(g.user["id"], body()))
 
 @bp.post("/api/login")
 def api_login():

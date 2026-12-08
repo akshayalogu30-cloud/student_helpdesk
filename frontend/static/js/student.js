@@ -18,16 +18,54 @@ async function loadQueue() {
     r.style.setProperty('--p', Math.round(n / total * 100)); r.textContent = n;
     const l = document.createElement('span'); l.textContent = STATUS[s];
     w.append(r, l); return w; }));
-  $('rows').replaceChildren(...d.items.map(t => {
-    const tr = document.createElement('tr'); cell(tr, '#' + t.id);
-    const a = document.createElement('a'); a.href = '/tickets/' + t.id; a.textContent = t.subject; cell(tr, '').appendChild(a);
-    cell(tr, t.category); badge(cell(tr, ''), t.status); cell(tr, t.assignee || 'Unassigned'); cell(tr, t.updated_at); return tr; }));
+  if ($('ticket-cards')) {
+    $('ticket-cards').replaceChildren(...d.items.map(t => {
+      const card = document.createElement('article'); card.className = 'management-card';
+      const top = document.createElement('div'); top.className = 'management-card-top';
+      const id = document.createElement('span'); id.className = 'management-id'; id.textContent = `Ticket #${t.id}`;
+      const status = document.createElement('span'); badge(status, t.status);
+      top.append(id, status);
+      const title = document.createElement('h3');
+      const link = document.createElement('a'); link.href = '/tickets/' + t.id; link.textContent = t.subject; title.appendChild(link);
+      const meta = document.createElement('div'); meta.className = 'management-meta';
+      const category = document.createElement('span'); category.textContent = t.category;
+      const assignee = document.createElement('span'); assignee.textContent = t.assignee || 'Unassigned';
+      meta.append(category, assignee);
+      const footer = document.createElement('div'); footer.className = 'management-card-footer';
+      const updated = document.createElement('span'); updated.textContent = `Updated ${t.updated_at}`;
+      const action = document.createElement('span'); action.className = 'management-open'; action.textContent = 'Review ticket →';
+      footer.append(updated, action); card.append(top, title, meta, footer); return card;
+    }));
+  } else {
+    $('rows').replaceChildren(...d.items.map(t => {
+      const tr = document.createElement('tr'); cell(tr, '#' + t.id);
+      const a = document.createElement('a'); a.href = '/tickets/' + t.id; a.textContent = t.subject; cell(tr, '').appendChild(a);
+      cell(tr, t.category); badge(cell(tr, ''), t.status); cell(tr, t.assignee || 'Unassigned'); cell(tr, t.updated_at);
+      if (role === 'student') {
+        const action = cell(tr, '');
+        if (t.status === 'open') {
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'table-delete'; remove.textContent = 'Delete';
+          remove.setAttribute('aria-label', `Delete open ticket ${t.id}`);
+          remove.onclick = async () => {
+            if (!window.confirm(`Delete ticket #${t.id}? This cannot be undone.`)) return;
+            remove.disabled = true;
+            const message = $('queue-msg'); if (message) message.textContent = '';
+            try { await api('DELETE', '/api/tickets/' + t.id); if (message) message.textContent = `Ticket #${t.id} deleted.`; await loadQueue(); }
+            catch (error) { remove.disabled = false; if (message) message.textContent = error.message || 'Could not delete this ticket. Please try again.'; }
+          };
+          action.appendChild(remove);
+        } else {
+          const note = document.createElement('span'); note.className = 'not-deletable'; note.textContent = 'Unavailable'; action.appendChild(note);
+        }
+      }
+      return tr; }));
+  }
   $('empty').hidden = d.items.length > 0;
   const pages = Math.max(1, Math.ceil(d.total / d.page_size));
   $('pageinfo').textContent = `Page ${d.page} of ${pages}`;
   $('prev').disabled = page <= 1; $('next').disabled = page >= pages;
 }
-if ($('rows') && $('f-status')) {
+if (($('rows') || $('ticket-cards')) && $('f-status')) {
   loadCategories($('f-cat'));
   $('f-status').onchange = $('f-cat').onchange = () => { page = 1; loadQueue(); };
   $('prev').onclick = () => { page--; loadQueue(); }; $('next').onclick = () => { page++; loadQueue(); };

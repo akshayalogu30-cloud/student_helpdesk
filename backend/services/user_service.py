@@ -7,6 +7,21 @@ from utils.validators import text, password
 def public(u):
     return {k: u[k] for k in ("id", "name", "email", "role", "active")}
 
+def get_profile(uid):
+    u = get_db().execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not u:
+        raise ApiError(404, "not_found", "Account not found")
+    return public(u)
+
+def update_profile(uid, data):
+    name = text(data.get("name"), "name", 1, 100)
+    with write_tx() as db:
+        db.execute("UPDATE users SET name=? WHERE id=?", (name, uid))
+        u = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        if not u:
+            raise ApiError(404, "not_found", "Account not found")
+    return public(u)
+
 def list_users():
     rows = get_db().execute("SELECT * FROM users WHERE role IN ('student','staff') ORDER BY name").fetchall()
     return [public(r) for r in rows]
