@@ -11,8 +11,13 @@ async function loadQueue() {
   if ($('f-status').value) q.set('status', $('f-status').value);
   if ($('f-cat').value) q.set('category_id', $('f-cat').value);
   const d = await api('GET', '/api/tickets?' + q);
+    const total = Object.values(d.counts).reduce((x, y) => x + y, 0) || 1;
   $('counts').replaceChildren(...Object.entries(d.counts).map(([s, n]) => {
-    const b = document.createElement('span'); b.className = 'badge st-' + s; b.textContent = `${STATUS[s]}: ${n}`; return b; }));
+    const w = document.createElement('div'); w.className = 'stat';
+    const r = document.createElement('div'); r.className = 'ring r-' + s;
+    r.style.setProperty('--p', Math.round(n / total * 100)); r.textContent = n;
+    const l = document.createElement('span'); l.textContent = STATUS[s];
+    w.append(r, l); return w; }));
   $('rows').replaceChildren(...d.items.map(t => {
     const tr = document.createElement('tr'); cell(tr, '#' + t.id);
     const a = document.createElement('a'); a.href = '/tickets/' + t.id; a.textContent = t.subject; cell(tr, '').appendChild(a);

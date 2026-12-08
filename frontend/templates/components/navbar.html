@@ -1,8 +1,8 @@
-<nav><a class="brand" href="/">&#127979; College Helpdesk</a>
-{% if g.user %}
-  <a href="/tickets">All tickets</a>{% include "components/sidebar.html" %}
-  <a href="/account/password">Password</a>
-  <span class="grow"></span><span>{{ g.user['name'] }} ({{ g.user['role'] }})</span>
-  <button id="logout" type="button">Sign out</button>
-{% endif %}
-</nav>
+<header class="top">
+  <a class="brand" href="/">&#127891; <span>College Helpdesk</span></a>
+  <span class="grow"></span>
+  {% if g.user %}
+  <div class="who"><span class="avatar" aria-hidden="true">{{ g.user['name'][0]|upper }}</span>
+    <div><strong>{{ g.user['name'] }}</strong><small>{{ g.user['role']|capitalize }}</small></div></div>
+  {% endif %}
+</header>
