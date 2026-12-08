@@ -1,5 +1,57 @@
-{% extends "base.html" %}{% block title %}Categories{% endblock %}
-{% block content %}<h1>Categories</h1><p>The starter set is fixed in this version.</p><ul id="cats"></ul>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Categories · College Helpdesk{% endblock %}
+{% block content %}
+<section class="category-heading">
+  <p class="crumbs">&#127968; &rsaquo; Admin &rsaquo; Categories</p>
+  <span class="category-heading-icon" aria-hidden="true">&#127991;</span>
+  <div>
+    <p class="category-eyebrow">TICKET ORGANIZATION</p>
+    <h1>Categories</h1>
+    <p class="category-intro">Categories help students route requests to the right team and make the helpdesk queue easier to manage.</p>
+  </div>
+</section>
+
+<section class="category-summary" aria-label="Category overview">
+  <span class="category-summary-icon" aria-hidden="true">&#128203;</span>
+  <div><strong id="category-count">Loading categories…</strong><p>Choose the closest match when creating a ticket. Staff can then review and follow up in the queue.</p></div>
+</section>
+
+<div class="category-section-title"><div><h2>Available categories</h2><p>Use these options to keep incoming requests organized.</p></div><span class="category-fixed">Standard list</span></div>
+<div id="cats" class="category-grid" aria-live="polite"><p class="category-loading">Loading the category list…</p></div>
+<p class="category-note"><span aria-hidden="true">&#128161;</span> A good category describes the main topic of the request. Students can add the specific details in their ticket description.</p>
+{% endblock %}
 {% block scripts %}<script>
-api('GET','/api/categories').then(c=>document.getElementById('cats').replaceChildren(...c.map(x=>{const l=document.createElement('li');l.textContent=x.name;return l;})));
+(async function () {
+  const grid = document.getElementById('cats');
+  const count = document.getElementById('category-count');
+  try {
+    const categories = await api('GET', '/api/categories');
+    count.textContent = `${categories.length} ${categories.length === 1 ? 'category' : 'categories'} available`;
+    if (!categories.length) {
+      grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'category-empty', textContent: 'No categories are set up yet.' }));
+      return;
+    }
+    const icons = ['&#128221;', '&#127891;', '&#128187;', '&#128269;', '&#128161;', '&#128172;'];
+    grid.replaceChildren(...categories.map((category, index) => {
+      const card = document.createElement('article');
+      card.className = 'category-card';
+      const icon = document.createElement('span');
+      icon.className = 'category-card-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = icons[index % icons.length];
+      const number = document.createElement('span');
+      number.className = 'category-number';
+      number.textContent = `OPTION ${(index + 1).toString().padStart(2, '0')}`;
+      const name = document.createElement('h3');
+      name.textContent = category.name;
+      const description = document.createElement('p');
+      description.textContent = `Select this category when your request is mainly about ${category.name.toLowerCase()}.`;
+      card.append(icon, number, name, description);
+      return card;
+    }));
+  } catch (_) {
+    count.textContent = 'Categories could not be loaded';
+    grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'category-empty', textContent: 'Please refresh the page to try again.' }));
+  }
+})();
 </script>{% endblock %}

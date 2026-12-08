@@ -1,3 +1,9 @@
 {% extends "base.html" %}{% block title %}Student dashboard{% endblock %}
-{% block content %}<p class="crumbs">&#127968; &rsaquo; Dashboard</p><h1 class="hey">Hey, {{ g.user["name"] }} &#128075;</h1><p>Your ticket counts and latest updates. <a href="/tickets/new">Report a new issue</a>.</p>{% include "components/queue.html" %}{% endblock %}
+{% block content %}
+<section class="dashboard-head">
+  <div><p class="crumbs">Student &rsaquo; Overview</p><p class="dashboard-eyebrow">YOUR HELPDESK</p><h1>My tickets</h1><p class="dashboard-subtitle">Welcome back, {{ g.user["name"] }}. Track progress and read the latest updates to your requests.</p></div>
+  <a class="action-link action-primary" href="/tickets/new">Create a ticket <span aria-hidden="true">&rarr;</span></a>
+</section>
+{% include "components/queue.html" %}
+{% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

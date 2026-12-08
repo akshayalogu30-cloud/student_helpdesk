@@ -1,3 +1,9 @@
 {% extends "base.html" %}{% block title %}Admin dashboard{% endblock %}
-{% block content %}<p class="crumbs">&#127968; &rsaquo; Dashboard</p><h1 class="hey">Hey, {{ g.user["name"] }} &#128075;</h1><p>Campus queue. <a href="/admin/users">Manage users</a> &middot; <a href="/admin/categories">Categories</a>.</p>{% include "components/queue.html" %}{% endblock %}
+{% block content %}
+<section class="dashboard-head">
+  <div><p class="crumbs">Admin &rsaquo; Overview</p><p class="dashboard-eyebrow">CAMPUS OPERATIONS</p><h1>Ticket dashboard</h1><p class="dashboard-subtitle">Welcome back, {{ g.user["name"] }}. Review requests and keep the helpdesk moving.</p></div>
+  <nav class="dashboard-actions" aria-label="Admin shortcuts"><a class="action-link action-secondary" href="/admin/users">Manage users</a><a class="action-link action-secondary" href="/admin/categories">Categories</a></nav>
+</section>
+{% include "components/queue.html" %}
+{% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}
