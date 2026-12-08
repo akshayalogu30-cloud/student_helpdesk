@@ -120,7 +120,7 @@ def change_status(u, tid, new, note):
         _event(db, tid, u["id"], "status_changed", fs=t["status"], ts=new, note=note)
         _touch(db, tid)
         return _summary(_fetch(db, u, tid))
-        def delete_ticket(u, tid):
+def delete_ticket(u, tid):
     """Soft delete: only the owning student, only while Open. Rows stay for history."""
     with write_tx() as db:
         t = _fetch(db, u, tid)
