@@ -1,0 +1,18 @@
+{% macro icon(name, class_name='') -%}
+<svg class="icon {{ class_name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == 'home' %}<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-6h-4v6H4a1 1 0 0 1-1-1z"/>
+  {% elif name == 'ticket' %}<path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"/><path d="M13 8v2m0 4v2"/>
+  {% elif name == 'plus' %}<circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/>
+  {% elif name == 'users' %}<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+  {% elif name == 'tag' %}<path d="M20 13 11 22 2 13V4h9z"/><circle cx="7" cy="9" r="1"/>
+  {% elif name == 'profile' %}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+  {% elif name == 'lock' %}<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>
+  {% elif name == 'logout' %}<path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+  {% elif name == 'list' %}<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>
+  {% elif name == 'campus' %}<path d="m2 9 10-6 10 6-10 6z"/><path d="M6 11v6c3.5 3 8.5 3 12 0v-6M22 9v6"/>
+  {% elif name == 'clipboard' %}<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6m-6 4h6m-6 4h3"/>
+  {% elif name == 'lightbulb' %}<path d="M9 18h6m-5 3h4m-5-6a7 7 0 1 1 6 0c-.7.5-1 1.1-1 2h-4c0-.9-.3-1.5-1-2z"/>
+  {% elif name == 'arrow' %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+  {% endif %}
+</svg>
+{%- endmacro %}

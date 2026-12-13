@@ -1,7 +1,10 @@
 const CSRF = document.querySelector('meta[name=csrf]').content;
 async function api(method, url, body) {
-  const r = await fetch(url, {method, headers: {'Content-Type': 'application/json', 'X-CSRF-Token': CSRF},
-    body: body ? JSON.stringify(body) : undefined});
+  const multipart = body instanceof FormData;
+  const headers = {'X-CSRF-Token': CSRF};
+  if (!multipart) headers['Content-Type'] = 'application/json';
+  const r = await fetch(url, {method, headers,
+    body: body ? (multipart ? body : JSON.stringify(body)) : undefined});
   if (r.status === 204) return null;
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw d.error || {message: 'Request failed'};

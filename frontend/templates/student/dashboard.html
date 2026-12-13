@@ -1,8 +1,8 @@
-{% extends "base.html" %}{% block title %}Student dashboard{% endblock %}
+{% extends "base.html" %}{% from "components/icon.html" import icon %}{% block title %}Student dashboard{% endblock %}
 {% block content %}
 <section class="dashboard-head">
-  <div><p class="crumbs">Student &rsaquo; Overview</p><p class="dashboard-eyebrow">YOUR HELPDESK</p><h1>My tickets</h1><p class="dashboard-subtitle">Welcome back, {{ g.user["name"] }}. Track progress and read the latest updates to your requests.</p></div>
-  <a class="action-link action-primary" href="/tickets/new">Create a ticket <span aria-hidden="true">&rarr;</span></a>
+  <div><h1>My tickets</h1><p class="dashboard-subtitle">Welcome back, {{ g.user["name"] }}. Track progress and read the latest updates to your requests.</p></div>
+  <a class="action-link action-primary" href="/tickets/new">Create a ticket {{ icon('arrow') }}</a>
 </section>
 {% include "components/queue.html" %}
 {% endblock %}

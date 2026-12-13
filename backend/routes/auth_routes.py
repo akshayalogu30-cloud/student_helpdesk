@@ -1,4 +1,5 @@
-from flask import Blueprint, g, jsonify, redirect, render_template, request, session
+from io import BytesIO
+from flask import Blueprint, g, jsonify, redirect, render_template, request, send_file, session
 from database.db import get_db
 from middleware.authentication import login_required
 from services import auth_service, user_service
@@ -27,7 +28,7 @@ def password_page():
 @bp.get("/account/profile")
 @login_required
 def profile_page():
-    return render_template("account/profile.html")
+    return render_template("account/profile.html", profile=user_service.get_profile(g.user["id"]))
 
 @bp.get("/api/account/profile")
 @login_required
@@ -38,6 +39,26 @@ def api_profile():
 @login_required
 def api_update_profile():
     return jsonify(user_service.update_profile(g.user["id"], body()))
+
+@bp.post("/api/account/profile-picture")
+@login_required
+def api_upload_profile_picture():
+    return jsonify(user_service.save_profile_picture(g.user["id"], request.files.get("picture")))
+
+@bp.get("/account/profile/picture")
+@login_required
+def profile_picture():
+    data, mime = user_service.get_profile_picture(g.user["id"])
+    response = send_file(BytesIO(data), mimetype=mime, max_age=0, download_name="profile-picture")
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+@bp.delete("/api/account/profile-picture")
+@login_required
+def api_delete_profile_picture():
+    user_service.delete_profile_picture(g.user["id"])
+    return "", 204
 
 @bp.post("/api/login")
 def api_login():

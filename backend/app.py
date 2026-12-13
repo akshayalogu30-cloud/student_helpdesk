@@ -39,6 +39,12 @@ def create_app(config=None):
     def na(e):
         return jsonify(error={"code": "method_not_allowed", "message": "Method not allowed"}), 405
 
+    @app.errorhandler(413)
+    def too_large(e):
+        if is_api():
+            return jsonify(error={"code": "file_too_large", "message": "The uploaded file is too large"}), 413
+        return "The uploaded file is too large", 413
+
     @app.errorhandler(Exception)
     def boom(e):
         app.logger.error("unhandled %s on %s", type(e).__name__, request.path)  # no bodies/cookies logged

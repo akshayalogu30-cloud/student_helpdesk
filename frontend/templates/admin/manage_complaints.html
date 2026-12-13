@@ -1,17 +1,17 @@
-{% extends "base.html" %}{% block title %}Ticket management{% endblock %}
+{% extends "base.html" %}{% from "components/icon.html" import icon %}{% block title %}Ticket management{% endblock %}
 {% block content %}
 <section class="dashboard-head">
-  <div><p class="crumbs">Admin &rsaquo; Ticket management</p><p class="dashboard-eyebrow">REQUEST OVERSIGHT</p><h1>Tickets</h1><p class="dashboard-subtitle">Review every request, check its owner and status, and open a ticket to assign or reassign it.</p></div>
-  <a class="action-link action-secondary" href="/tickets"><span aria-hidden="true">&#9776;</span> Open queue view</a>
+  <div><h1>Tickets</h1><p class="dashboard-subtitle">Review every request, check its owner and status, and open a ticket to assign or reassign it.</p></div>
+  <a class="action-link action-secondary" href="/tickets">{{ icon('list') }}Open queue</a>
 </section>
 
 <section class="dashboard-section" aria-labelledby="management-status-heading">
-  <div class="section-heading"><div><h2 id="management-status-heading">Requests by status</h2><p>A quick overview of ticket progress.</p></div></div>
+  <div class="section-heading"><div><h2 id="management-status-heading">Requests by status</h2></div></div>
   <div id="counts" class="counts" aria-live="polite" aria-label="Ticket counts by status"></div>
 </section>
 
 <section class="dashboard-section" aria-labelledby="all-tickets-heading">
-  <div class="section-heading"><div><h2 id="all-tickets-heading">All requests</h2><p>Select a request to review its history or update its assignment.</p></div></div>
+  <div class="section-heading"><div><h2 id="all-tickets-heading">All requests</h2></div></div>
   <div class="filters dashboard-filters">
     <label for="f-status">Status</label>
     <select id="f-status"><option value="">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>

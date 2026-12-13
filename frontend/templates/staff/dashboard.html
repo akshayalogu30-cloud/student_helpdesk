@@ -1,8 +1,8 @@
-{% extends "base.html" %}{% block title %}Staff dashboard{% endblock %}
+{% extends "base.html" %}{% from "components/icon.html" import icon %}{% block title %}Staff dashboard{% endblock %}
 {% block content %}
 <section class="dashboard-head">
-  <div><p class="crumbs">Staff &rsaquo; Overview</p><p class="dashboard-eyebrow">SUPPORT WORKSPACE</p><h1>Assigned tickets</h1><p class="dashboard-subtitle">Welcome back, {{ g.user["name"] }}. Review your assigned requests and update students as you make progress.</p></div>
-  <a class="action-link action-secondary" href="/staff/assigned">View assigned queue <span aria-hidden="true">&rarr;</span></a>
+  <div><h1>Assigned tickets</h1><p class="dashboard-subtitle">Welcome back, {{ g.user["name"] }}. Review your assigned requests and update students as you make progress.</p></div>
+  <a class="action-link action-secondary" href="/staff/assigned">View assigned queue {{ icon('arrow') }}</a>
 </section>
 {% include "components/queue.html" %}
 {% endblock %}

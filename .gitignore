@@ -1,5 +1,6 @@
 .env
 *.db
 *.sqlite3
+backend/uploads/
 __pycache__/
 venv/

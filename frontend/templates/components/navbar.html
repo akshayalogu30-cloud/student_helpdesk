@@ -1,8 +1,9 @@
+{% from "components/icon.html" import icon %}
 <header class="top">
-  <a class="brand" href="/">&#127891; <span>College Helpdesk</span></a>
+  <a class="brand" href="/">{{ icon('campus','brand-icon') }} <span>College Helpdesk</span></a>
   <span class="grow"></span>
   {% if g.user %}
-  <div class="who"><span class="avatar" aria-hidden="true">{{ g.user['name'][0]|upper }}</span>
+  <div class="who"><span class="avatar" aria-hidden="true"><span class="avatar-initial">{{ g.user['name'][0]|upper }}</span><img class="avatar-image" src="/account/profile/picture" alt="" hidden></span>
     <div><strong>{{ g.user['name'] }}</strong><small>{{ g.user['role']|capitalize }}</small></div></div>
   {% endif %}
 </header>

@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% block title %}Change password{% endblock %}
+{% extends "base.html" %}{% from "components/icon.html" import icon %}{% block title %}Change password{% endblock %}
 {% block content %}
 <section class="dashboard-head password-head">
-  <div><p class="crumbs">Account &rsaquo; Security</p><p class="dashboard-eyebrow">ACCOUNT SECURITY</p><h1>Change password</h1><p class="dashboard-subtitle">Choose a password you have not used here before. You will use it the next time you sign in.</p></div>
+  <div><h1>Change password</h1><p class="dashboard-subtitle">Choose a password you have not used here before. You will use it the next time you sign in.</p></div>
 </section>
 <section class="password-panel">
-  <div class="password-guidance"><span class="password-icon" aria-hidden="true">&#128274;</span><div><strong>Keep your account secure</strong><p>Your new password must be 12–128 characters. Do not share it with anyone.</p></div></div>
+  <div class="password-guidance"><span class="password-icon">{{ icon('lock') }}</span><div><strong>Keep your account secure</strong><p>Your new password must be 12–128 characters. Do not share it with anyone.</p></div></div>
   <form id="pw-form" class="password-form">
     <div class="password-field"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required></div>
     <div class="password-field"><label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>

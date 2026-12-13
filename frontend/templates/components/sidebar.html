@@ -1,9 +1,14 @@
+{% from "components/icon.html" import icon %}
 {% set r = g.user['role'] %}
-{% if r == 'student' %}{% set items = [('/student/dashboard','&#127968;','Dashboard'),('/student/complaints','&#128203;','My tickets'),('/tickets/new','&#10133;','New ticket')] %}
-{% elif r == 'staff' %}{% set items = [('/staff/dashboard','&#127968;','Dashboard'),('/staff/assigned','&#128736;','Assigned')] %}
-{% else %}{% set items = [('/admin/dashboard','&#127968;','Dashboard'),('/admin/complaints','&#128203;','Tickets'),('/admin/users','&#128101;','Users'),('/admin/categories','&#127991;','Categories')] %}{% endif %}
-{% set items = items + [('/tickets','&#127915;','Queue'),('/account/profile','&#128100;','Profile'),('/account/password','&#128274;','Password')] %}
-{% for href, icon, label in items %}
-<a href="{{ href }}" class="{{ 'on' if request.path == href else '' }}"{% if request.path == href %} aria-current="page"{% endif %}><span class="ic">{{ icon|safe }}</span>{{ label }}</a>
+{% if r == 'student' %}
+  {% set items = [('/student/dashboard','home','Dashboard'),('/student/complaints','ticket','My tickets'),('/tickets/new','plus','New ticket')] %}
+{% elif r == 'staff' %}
+  {% set items = [('/staff/dashboard','home','Dashboard'),('/staff/assigned','ticket','Assigned')] %}
+{% else %}
+  {% set items = [('/admin/dashboard','home','Dashboard'),('/admin/complaints','ticket','Tickets'),('/admin/users','users','Users'),('/admin/categories','tag','Categories')] %}
+{% endif %}
+{% set items = items + [('/tickets','list','Queue'),('/account/profile','profile','Profile'),('/account/password','lock','Password')] %}
+{% for href, icon_name, label in items %}
+<a href="{{ href }}" class="{{ 'on' if request.path == href else '' }}"{% if request.path == href %} aria-current="page"{% endif %}><span class="ic">{{ icon(icon_name) }}</span><span>{{ label }}</span></a>
 {% endfor %}
-<button id="logout" type="button" class="sidebtn"><span class="ic">&#10162;</span>Sign out</button>
+<button id="logout" type="button" class="sidebtn"><span class="ic">{{ icon('logout') }}</span><span>Sign out</span></button>
