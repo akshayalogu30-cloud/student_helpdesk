@@ -12,8 +12,8 @@
       <div class="picture-controls"><input id="profile-picture" name="picture" type="file" accept="image/png,image/jpeg" aria-label="Choose a profile picture"><button type="submit" class="button-subtle">Upload picture</button><button id="remove-picture" type="button" class="button-subtle picture-remove" {% if not profile['has_profile_picture'] %}hidden{% endif %}>Remove</button></div>
       <p id="picture-msg" class="picture-message" role="status" aria-live="polite"></p>
     </form>
-    <form id="profile-form" class="profile-form">
-      <div class="profile-field"><label for="profile-name-input">Display name</label><input id="profile-name-input" name="name" value="{{ g.user['name'] }}" maxlength="100" autocomplete="name" required><small>Use the name you want staff and students to see.</small></div>
+    <form id="profile-form" class="profile-form" novalidate>
+      <div class="profile-field"><label for="profile-name-input">Display name</label><input id="profile-name-input" name="name" value="{{ g.user['name'] }}" maxlength="100" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span><small>Use the name you want staff and students to see.</small></div>
       <div class="profile-field"><label for="profile-email">Sign-in email</label><input id="profile-email" value="{{ g.user['email'] }}" readonly><small>For account safety, ask an administrator to change this address.</small></div>
       <div class="profile-field"><label>Account type</label><span class="profile-role">{{ g.user['role']|capitalize }}</span></div>
       <div class="profile-actions"><button type="submit">Save profile</button><p id="msg" role="status" aria-live="polite"></p></div>

@@ -1,14 +1,52 @@
 {% extends "base.html" %}{% block title %}Ticket #{{ tid }}{% endblock %}
 {% block bodyattr %}data-ticket="{{ tid }}"{% endblock %}
 {% block content %}
-<h1 id="h">Ticket #{{ tid }}</h1>
-<p id="meta"></p><p id="desc" class="pre"></p>
-<h2>Timeline</h2><ol id="timeline"></ol>
-<section id="actions" class="card" hidden>
-  <h2>Actions</h2>
-  <div id="assign-box" hidden><label for="staff">Assign to</label><select id="staff"></select><button id="assign" type="button">Assign</button></div>
-  <label for="note">Note / reply (1-1000 characters; required to resolve or reopen)</label><textarea id="note" rows="3" maxlength="1000"></textarea>
-  <div class="filters" id="btns"></div><p id="msg" role="status"></p>
-</section>
+<header class="ticket-detail-header">
+  <a class="detail-back" href="/tickets">All tickets</a>
+  <div class="detail-title-row"><h1 id="h">Ticket #{{ tid }}</h1><span id="detail-status" class="badge st-open">Loading...</span></div>
+  <ol id="detail-progress" class="ticket-progress detail-progress" aria-label="Ticket progress">
+    {% for status, label in [('open','Open'),('in_progress','In progress'),('resolved','Resolved'),('closed','Closed')] %}<li class="progress-step"><span class="progress-marker" aria-hidden="true"></span><span class="progress-label">{{ label }}</span></li>{% endfor %}
+  </ol>
+</header>
+<p id="detail-msg" class="portal-error" role="status" aria-live="polite"></p>
+
+<div class="ticket-detail-grid">
+  <div class="ticket-detail-main">
+    <section class="portal-panel description-panel" aria-labelledby="description-heading">
+      <p class="dashboard-eyebrow">Request</p><h2 id="description-heading">Description</h2>
+      <p id="desc" class="detail-description">Loading ticket description...</p>
+    </section>
+    <section class="portal-panel timeline-panel" aria-labelledby="timeline-heading">
+      <div class="portal-panel-heading"><div><p class="dashboard-eyebrow">Updates</p><h2 id="timeline-heading">Conversation and activity</h2></div></div>
+      <ol id="timeline" class="ticket-timeline" aria-live="polite"><li class="skeleton-row" aria-hidden="true"><span class="skeleton skeleton-dot"></span><span class="skeleton skeleton-line"></span></li></ol>
+    </section>
+  </div>
+
+  <aside class="ticket-detail-side">
+    <section class="portal-panel detail-facts" aria-labelledby="details-heading">
+      <div class="portal-panel-heading"><div><p class="dashboard-eyebrow">At a glance</p><h2 id="details-heading">Ticket details</h2></div></div>
+      <dl>
+        <div><dt>Category</dt><dd id="detail-category">Loading...</dd></div>
+        <div><dt>Assignee</dt><dd id="detail-assignee">Loading...</dd></div>
+        <div><dt>Created</dt><dd id="detail-created">Loading...</dd></div>
+        <div><dt>Last updated</dt><dd id="detail-updated">Loading...</dd></div>
+      </dl>
+    </section>
+
+    <section id="actions" class="portal-panel detail-actions" aria-labelledby="actions-heading" hidden>
+      <div class="portal-panel-heading"><div><p class="dashboard-eyebrow">Next step</p><h2 id="actions-heading">Actions</h2></div></div>
+      <div id="assign-box" class="assign-box" hidden>
+        <label for="staff">Assign to staff</label><select id="staff"></select><span class="err" id="e-staff_id"></span><button id="assign" type="button" class="action-link action-secondary">Assign ticket</button>
+      </div>
+      <label for="note">Reply or note</label>
+      <textarea id="note" rows="4" maxlength="1000" aria-describedby="note-help e-note"></textarea>
+      <small id="note-help" class="note-help">A note is required to resolve or reopen a ticket.</small>
+      <span class="err" id="e-note"></span>
+      <div class="detail-action-buttons" id="btns"></div>
+      <p id="msg" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+  </aside>
+</div>
+{% if g.user['role'] == 'student' %}{% include "components/ticket_delete_dialog.html" %}{% endif %}
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

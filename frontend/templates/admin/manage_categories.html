@@ -14,51 +14,6 @@
   <div><strong id="category-count">Loading categories...</strong><p>Choose the closest match when creating a ticket. Staff can then review and follow up in the queue.</p></div>
 </section>
 
-<div class="category-section-title"><div><h2>Available categories</h2></div></div>
-<div id="cats" class="category-grid" aria-live="polite"><p class="category-loading">Loading the category list...</p></div>
-<p class="category-note"><span>{{ icon('lightbulb') }}</span> A good category describes the main topic of the request. Students can add the specific details in their ticket description.</p>
+{% include "components/category_explorer.html" %}
 {% endblock %}
-{% block scripts %}<script>
-(async function () {
-  const grid = document.getElementById('cats');
-  const count = document.getElementById('category-count');
-  try {
-    const categories = await api('GET', '/api/categories');
-    count.textContent = `${categories.length} ${categories.length === 1 ? 'category' : 'categories'}`;
-    if (!categories.length) {
-      grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'category-empty', textContent: 'No categories are set up yet.' }));
-      return;
-    }
-    const iconPaths = [
-      'M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z M13 8v2m0 4v2',
-      'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-6h-4v6H4a1 1 0 0 1-1-1z',
-      'M5 4h14v17H5z M9 9h6m-6 4h6m-6 4h3',
-      'M20 13 11 22 2 13V4h9z M7 9h.01',
-      'M9 18h6m-5 3h4m-5-6a7 7 0 1 1 6 0c-.7.5-1 1.1-1 2h-4c0-.9-.3-1.5-1-2z',
-      'M4 6h16M4 12h16M4 18h16'
-    ];
-    grid.replaceChildren(...categories.map((category, index) => {
-      const card = document.createElement('article');
-      card.className = 'category-card';
-      const icon = document.createElement('span');
-      icon.className = 'category-card-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none');
-      svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.8');
-      svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', iconPaths[index % iconPaths.length]); svg.appendChild(path); icon.appendChild(svg);
-      const name = document.createElement('h3');
-      name.textContent = category.name;
-      const description = document.createElement('p');
-      description.textContent = `Select this category when your request is mainly about ${category.name.toLowerCase()}.`;
-      card.append(icon, name, description);
-      return card;
-    }));
-  } catch (_) {
-    count.textContent = 'Categories could not be loaded';
-    grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'category-empty', textContent: 'Please refresh the page to try again.' }));
-  }
-})();
-</script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/category_explorer.js') }}"></script>{% endblock %}

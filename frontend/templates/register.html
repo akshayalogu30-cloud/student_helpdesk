@@ -5,10 +5,10 @@
 </section>
 <section class="password-panel">
   <div class="password-guidance"><span class="password-icon">{{ icon('lock') }}</span><div><strong>Keep your account secure</strong><p>Your new password must be 12–128 characters. Do not share it with anyone.</p></div></div>
-  <form id="pw-form" class="password-form">
-    <div class="password-field"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required></div>
-    <div class="password-field"><label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>
-    <div class="password-field"><label for="conf">Confirm new password</label><input id="conf" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+  <form id="pw-form" class="password-form" novalidate>
+    <div class="password-field"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required aria-describedby="e-current_password"><span class="err" id="e-current_password"></span></div>
+    <div class="password-field"><label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="e-new_password"><span class="err" id="e-new_password"></span></div>
+    <div class="password-field"><label for="conf">Confirm new password</label><input id="conf" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="e-conf"><span class="err" id="e-conf"></span></div>
     <button type="submit">Update password</button><p id="msg" role="status" aria-live="polite"></p>
   </form>
 </section>

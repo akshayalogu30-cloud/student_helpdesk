@@ -1,133 +1,248 @@
-// Shared by every role: queue, new-ticket form and ticket detail.
+// Student ticket form and the shared, role-scoped ticket detail page.
 const $ = id => document.getElementById(id);
 const role = document.body.dataset.role;
-let page = 1;
+let pendingDeleteId = null;
 
-async function loadCategories(sel, blank) {
-  (await api('GET', '/api/categories')).forEach(c => sel.add(new Option(c.name, c.id)));
-}
-async function loadQueue() {
-  const q = new URLSearchParams({page});
-  if ($('f-status').value) q.set('status', $('f-status').value);
-  if ($('f-cat').value) q.set('category_id', $('f-cat').value);
-  const d = await api('GET', '/api/tickets?' + q);
-    const total = Object.values(d.counts).reduce((x, y) => x + y, 0) || 1;
-  $('counts').replaceChildren(...Object.entries(d.counts).map(([s, n]) => {
-    const w = document.createElement('div'); w.className = 'stat';
-    const r = document.createElement('div'); r.className = 'ring r-' + s;
-    r.style.setProperty('--p', Math.round(n / total * 100)); r.textContent = n;
-    const l = document.createElement('span'); l.textContent = STATUS[s];
-    w.append(r, l); return w; }));
-  if ($('ticket-cards')) {
-    $('ticket-cards').replaceChildren(...d.items.map(t => {
-      const card = document.createElement('article'); card.className = 'management-card';
-      const top = document.createElement('div'); top.className = 'management-card-top';
-      const id = document.createElement('span'); id.className = 'management-id'; id.textContent = `Ticket #${t.id}`;
-      const status = document.createElement('span'); badge(status, t.status);
-      top.append(id, status);
-      const title = document.createElement('h3');
-      const link = document.createElement('a'); link.href = '/tickets/' + t.id; link.textContent = t.subject; title.appendChild(link);
-      const meta = document.createElement('div'); meta.className = 'management-meta';
-      const category = document.createElement('span'); category.textContent = t.category;
-      const assignee = document.createElement('span'); assignee.textContent = t.assignee || 'Unassigned';
-      meta.append(category, assignee);
-      const footer = document.createElement('div'); footer.className = 'management-card-footer';
-      const updated = document.createElement('span'); updated.textContent = `Updated ${t.updated_at}`;
-      const action = document.createElement('span'); action.className = 'management-open'; action.textContent = 'Review ticket →';
-      footer.append(updated, action); card.append(top, title, meta, footer); return card;
-    }));
-  } else {
-    $('rows').replaceChildren(...d.items.map(t => {
-      const tr = document.createElement('tr'); cell(tr, '#' + t.id);
-      const a = document.createElement('a'); a.href = '/tickets/' + t.id; a.textContent = t.subject; cell(tr, '').appendChild(a);
-      cell(tr, t.category); badge(cell(tr, ''), t.status); cell(tr, t.assignee || 'Unassigned'); cell(tr, t.updated_at);
-      if (role === 'student') {
-        const action = cell(tr, '');
-        if (t.status === 'open') {
-          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'table-delete'; remove.textContent = 'Delete';
-          remove.setAttribute('aria-label', `Delete open ticket ${t.id}`);
-          remove.onclick = async () => {
-            if (!window.confirm(`Delete ticket #${t.id}? This cannot be undone.`)) return;
-            remove.disabled = true;
-            const message = $('queue-msg'); if (message) message.textContent = '';
-            try { await api('DELETE', '/api/tickets/' + t.id); if (message) message.textContent = `Ticket #${t.id} deleted.`; await loadQueue(); }
-            catch (error) { remove.disabled = false; if (message) message.textContent = error.message || 'Could not delete this ticket. Please try again.'; }
-          };
-          action.appendChild(remove);
-        } else {
-          const note = document.createElement('span'); note.className = 'not-deletable'; note.textContent = 'Unavailable'; action.appendChild(note);
-        }
-      }
-      return tr; }));
-  }
-  $('empty').hidden = d.items.length > 0;
-  const pages = Math.max(1, Math.ceil(d.total / d.page_size));
-  $('pageinfo').textContent = `Page ${d.page} of ${pages}`;
-  $('prev').disabled = page <= 1; $('next').disabled = page >= pages;
-}
-if (($('rows') || $('ticket-cards')) && $('f-status')) {
-  loadCategories($('f-cat'));
-  $('f-status').onchange = $('f-cat').onchange = () => { page = 1; loadQueue(); };
-  $('prev').onclick = () => { page--; loadQueue(); }; $('next').onclick = () => { page++; loadQueue(); };
-  loadQueue();
+async function loadCategories(select, blankLabel) {
+  const categories = await api('GET', '/api/categories');
+  if (blankLabel) select.add(new Option(blankLabel, ''));
+  categories.forEach(category => select.add(new Option(category.name, category.id)));
+  return categories;
 }
 
 if ($('new-form')) {
-  loadCategories($('cat'));
-  $('new-form').onsubmit = async e => {
-    e.preventDefault(); document.querySelectorAll('.err').forEach(x => x.textContent = ''); say('Submitting...', true);
+  const form = $('new-form');
+  const categorySelect = $('cat');
+  const submitButton = form.querySelector('[type="submit"]');
+  loadCategories(categorySelect, 'Choose a category').then(categories => {
+    if (!categories.length) throw new Error('No categories are available. Please contact the helpdesk administrator.');
+    submitButton.disabled = false;
+    submitButton.textContent = 'Submit ticket';
+  }).catch(error => {
+    categorySelect.replaceChildren(new Option('Categories unavailable', ''));
+    say(error.message || 'Could not load categories. Refresh the page and try again.', false);
+  });
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    form.querySelectorAll('.err').forEach(field => { field.textContent = ''; });
+    const subject = $('subject').value.trim();
+    const description = $('desc').value.trim();
+    if (!categorySelect.value) $('e-category_id').textContent = 'Choose a category.';
+    if (subject.length < 5 || subject.length > 100) $('e-subject').textContent = 'Enter a subject with 5 to 100 characters.';
+    if (description.length < 10 || description.length > 2000) $('e-description').textContent = 'Enter a description with 10 to 2000 characters.';
+    const invalid = form.querySelector('.err:not(:empty)');
+    if (invalid) {
+      document.getElementById(invalid.id.replace(/^e-/, ''))?.focus();
+      say('Please correct the highlighted fields.', false);
+      return;
+    }
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+    say('Submitting ticket...', true);
     try {
-      const t = await api('POST', '/api/tickets', {category_id: +$('cat').value, subject: $('subject').value, description: $('desc').value});
-      const m = $('msg'); m.className = 'ok'; m.textContent = 'Created. ';
-      const a = document.createElement('a'); a.href = '/tickets/' + t.id; a.textContent = 'Open ticket #' + t.id; m.appendChild(a);
-    } catch (er) {
-      Object.entries(er.fields || {}).forEach(([k, v]) => { if ($('e-' + k)) $('e-' + k).textContent = v; });
-      say(er.message, false);
+      const ticket = await api('POST', '/api/tickets', {category_id: +categorySelect.value, subject, description});
+      const message = $('msg');
+      message.className = 'ok';
+      message.textContent = 'Ticket submitted. ';
+      const link = document.createElement('a');
+      link.href = `/tickets/${ticket.id}`;
+      link.textContent = `Open ticket #${ticket.id}`;
+      message.appendChild(link);
+    } catch (error) {
+      Object.entries(error.fields || {}).forEach(([key, value]) => {
+        if ($(`e-${key}`)) $(`e-${key}`).textContent = value;
+      });
+      say(error.message || 'Could not submit the ticket. Please try again.', false);
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit ticket';
     }
   };
 }
 
+function formatTicketDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? (value || 'Not available') : new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'}).format(date);
+}
+
+function setDetailProgress(status) {
+  const steps = ['open', 'in_progress', 'resolved', 'closed'];
+  const current = steps.indexOf(status);
+  $('detail-progress').setAttribute('aria-label', `Ticket progress: ${STATUS[status] || 'Unknown status'}`);
+  $('detail-progress').querySelectorAll('.progress-step').forEach((item, index) => {
+    item.classList.toggle('is-complete', index < current);
+    item.classList.toggle('is-current', index === current);
+    if (index === current) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+}
+
+function makeDetailTime(value) {
+  const time = document.createElement('time');
+  time.dateTime = value || '';
+  time.textContent = formatTicketDate(value);
+  return time;
+}
+
+function renderTimeline(entries) {
+  const list = $('timeline');
+  if (!entries.length) {
+    const empty = document.createElement('li');
+    empty.className = 'timeline-empty';
+    empty.textContent = 'No updates have been added yet.';
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(...entries.map(entry => {
+    const item = document.createElement('li');
+    if (entry.kind === 'comment') {
+      item.className = 'timeline-entry timeline-reply';
+      const bubble = document.createElement('div'); bubble.className = 'reply-bubble';
+      const heading = document.createElement('div'); heading.className = 'reply-heading';
+      const actor = document.createElement('strong'); actor.textContent = entry.actor;
+      heading.append(actor, makeDetailTime(entry.at));
+      const body = document.createElement('p'); body.textContent = entry.body;
+      bubble.append(heading, body); item.appendChild(bubble);
+    } else {
+      item.className = `timeline-entry timeline-system timeline-${entry.event_type || 'update'}`;
+      const marker = document.createElement('span'); marker.className = 'timeline-system-marker'; marker.setAttribute('aria-hidden', 'true');
+      const content = document.createElement('div'); content.className = 'timeline-system-copy';
+      const text = document.createElement('p');
+      if (entry.event_type === 'created') text.textContent = `${entry.actor} submitted this ticket`;
+      else if (entry.event_type === 'assigned') text.textContent = `${entry.actor} assigned this ticket to ${entry.to_staff || 'a staff member'}`;
+      else text.textContent = `${entry.actor} changed the status to ${STATUS[entry.to_status] || 'updated'}`;
+      if (entry.note) text.append(document.createTextNode(` · ${entry.note}`));
+      content.append(text, makeDetailTime(entry.at));
+      item.append(marker, content);
+    }
+    return item;
+  }));
+}
+
+function showDetailFeedback(message, isError = false) {
+  const target = $('detail-msg');
+  target.className = isError ? 'portal-error' : 'portal-success';
+  target.textContent = message;
+}
+
 async function loadDetail() {
-  const id = document.body.dataset.ticket, t = await api('GET', '/api/tickets/' + id);
-  $('h').textContent = `#${t.id} ${t.subject}`;
- const m = $('meta'); m.replaceChildren(); badge(m, t.status);
-m.append(` ${t.category} · Assignee: ${t.assignee || 'Unassigned'} · By ${t.student}`);
-  $('desc').textContent = t.description;
-  $('timeline').replaceChildren(...t.timeline.map(x => {
-    const li = document.createElement('li'); let s;
-    if (x.kind === 'comment') s = `${x.actor}: ${x.body}`;
-    else if (x.event_type === 'created') s = `${x.actor} created the ticket`;
-    else if (x.event_type === 'assigned') s = `${x.actor} assigned to ${x.to_staff}` + (x.from_staff ? ` (was ${x.from_staff})` : '');
-    else s = `${x.actor} changed ${STATUS[x.from_status]} to ${STATUS[x.to_status]}` + (x.note ? `: ${x.note}` : '');
-    li.textContent = `${x.at} - ${s}`; return li; }));
-  const btns = $('btns'); btns.replaceChildren();
-  const add = (label, status) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-    b.onclick = () => act(() => api('PATCH', `/api/tickets/${id}/status`, {status, note: $('note').value})); btns.appendChild(b); };
-  if (t.status !== 'closed') {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Send reply';
-    b.onclick = () => act(() => api('POST', `/api/tickets/${id}/comments`, {body: $('note').value})); btns.appendChild(b);
-  }
-  if (role === 'staff' && t.status === 'open') add('Start work', 'in_progress');
-  if (role === 'staff' && t.status === 'in_progress') add('Resolve', 'resolved');
-  if (role !== 'staff' && t.status === 'resolved') { add('Close', 'closed'); add('Reopen', 'in_progress'); }
-  $('assign-box').hidden = !(role === 'admin' && ['open', 'in_progress'].includes(t.status));
-  if (!$('assign-box').hidden && !$('staff').options.length) {
-    (await api('GET', '/api/admin/users')).filter(u => u.role === 'staff' && u.active).forEach(u => $('staff').add(new Option(u.name, u.id)));
-    $('assign').onclick = () => act(() => api('PATCH', `/api/tickets/${id}/assignment`, {staff_id: +$('staff').value}));
-  }
-    if (role === 'student' && t.status === 'open') {
-    const d = document.createElement('button'); d.type = 'button'; d.className = 'danger'; d.textContent = 'Delete ticket';
-    d.onclick = async () => {
-      if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = 'Click again to confirm delete'; return; }
-      try { await api('DELETE', '/api/tickets/' + id); location.href = '/tickets'; }
-      catch (er) { say(er.message, false); }
+  try {
+    const id = document.body.dataset.ticket;
+    const ticket = await api('GET', `/api/tickets/${id}`);
+    $('detail-msg').textContent = '';
+    $('h').textContent = `#${ticket.id} ${ticket.subject}`;
+    const statusBadge = $('detail-status');
+    statusBadge.className = `badge st-${ticket.status}`;
+    statusBadge.textContent = STATUS[ticket.status] || 'Unknown status';
+    setDetailProgress(ticket.status);
+    $('desc').textContent = ticket.description;
+    $('detail-category').textContent = ticket.category;
+    $('detail-assignee').textContent = ticket.assignee || 'Unassigned';
+    $('detail-created').replaceChildren(makeDetailTime(ticket.created_at));
+    $('detail-updated').replaceChildren(makeDetailTime(ticket.updated_at));
+    renderTimeline(ticket.timeline);
+
+    const buttons = $('btns'); buttons.replaceChildren();
+    const addStatusAction = (label, status) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'action-link action-primary'; button.textContent = label;
+      button.addEventListener('click', () => performDetailAction(() => api('PATCH', `/api/tickets/${id}/status`, {status, note: $('note').value}), button));
+      buttons.appendChild(button);
     };
-    btns.appendChild(d);
+    if (ticket.status !== 'closed') {
+      const reply = document.createElement('button');
+      reply.type = 'button'; reply.className = 'action-link action-secondary'; reply.textContent = 'Send reply';
+      reply.addEventListener('click', () => performDetailAction(() => api('POST', `/api/tickets/${id}/comments`, {body: $('note').value}), reply));
+      buttons.appendChild(reply);
+    }
+    if (role === 'staff' && ticket.status === 'open') addStatusAction('Start work', 'in_progress');
+    if (role === 'staff' && ticket.status === 'in_progress') addStatusAction('Resolve ticket', 'resolved');
+    if (role !== 'staff' && ticket.status === 'resolved') addStatusAction('Close ticket', 'closed');
+    if (role !== 'staff' && ['resolved', 'closed'].includes(ticket.status)) addStatusAction('Reopen ticket', 'in_progress');
+
+    const assignBox = $('assign-box');
+    assignBox.hidden = !(role === 'admin' && ['open', 'in_progress'].includes(ticket.status));
+    if (!assignBox.hidden) {
+      if (!$('staff').dataset.loaded) {
+        const staff = await api('GET', '/api/admin/users');
+        $('staff').replaceChildren(new Option('Choose a staff member', ''));
+        staff.filter(user => user.role === 'staff' && user.active).forEach(user => $('staff').add(new Option(user.name, user.id)));
+        $('staff').dataset.loaded = 'true';
+      }
+      $('assign').onclick = () => performDetailAction(() => api('PATCH', `/api/tickets/${id}/assignment`, {staff_id: +$('staff').value}), $('assign'));
+    }
+    if (role === 'student' && ticket.status === 'open') {
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'table-delete'; remove.textContent = 'Delete ticket';
+      remove.addEventListener('click', () => openDetailDelete(id));
+      buttons.appendChild(remove);
+    }
+    $('actions').hidden = !buttons.children.length && assignBox.hidden;
+  } catch (error) {
+    $('detail-msg').className = 'portal-error';
+    $('detail-msg').textContent = error.message || 'Ticket details could not be loaded. Refresh the page to try again.';
+    $('actions').hidden = true;
+    $('timeline').replaceChildren();
   }
-  $('actions').hidden = !btns.children.length && $('assign-box').hidden;
 }
-async function act(fn) {
-  say('Working...', true);
-  try { await fn(); $('note').value = ''; say('Done', true); loadDetail(); } catch (er) { say(er.message, false); }
+
+async function performDetailAction(action, button) {
+  document.querySelectorAll('.err[id^="e-"]').forEach(field => { field.textContent = ''; });
+  const label = button.textContent;
+  button.disabled = true; button.textContent = 'Saving...';
+  showDetailFeedback('Saving your update...');
+  try {
+    await action();
+    $('note').value = '';
+    await loadDetail();
+    showDetailFeedback('Update saved.');
+  } catch (error) {
+    Object.entries(error.fields || {}).forEach(([key, value]) => {
+      if ($(`e-${key}`)) $(`e-${key}`).textContent = value;
+    });
+    showDetailFeedback(error.message || 'Could not save the update. Please try again.', true);
+    if (button.isConnected) { button.disabled = false; button.textContent = label; }
+  }
 }
+
+function openDetailDelete(ticketId) {
+  pendingDeleteId = ticketId;
+  const dialog = $('ticket-delete-dialog');
+  dialog.dataset.deleted = 'false';
+  $('ticket-delete-title').textContent = 'Delete this ticket?';
+  $('ticket-delete-copy').textContent = `Ticket #${ticketId} will be removed from your ticket list. A record is kept for helpdesk history.`;
+  $('ticket-delete-error').hidden = true;
+  $('cancel-ticket-delete').hidden = false;
+  $('cancel-ticket-delete').disabled = false;
+  const confirm = $('confirm-ticket-delete');
+  confirm.disabled = false; confirm.textContent = 'Delete ticket';
+  confirm.onclick = async () => {
+    confirm.disabled = true; confirm.textContent = 'Deleting...'; $('cancel-ticket-delete').disabled = true;
+    try {
+      await api('DELETE', `/api/tickets/${ticketId}`);
+      dialog.dataset.deleted = 'true';
+      $('ticket-delete-title').textContent = 'Ticket deleted';
+      $('ticket-delete-copy').textContent = `Ticket #${ticketId} was deleted successfully.`;
+      $('cancel-ticket-delete').hidden = true;
+      confirm.disabled = false; confirm.textContent = 'Back to my tickets';
+      confirm.onclick = () => { location.href = '/tickets'; };
+    } catch (error) {
+      confirm.disabled = false; confirm.textContent = 'Delete ticket'; $('cancel-ticket-delete').disabled = false;
+      $('ticket-delete-error').textContent = error.message || 'Could not delete this ticket. Please try again.';
+      $('ticket-delete-error').hidden = false;
+    }
+  };
+  dialog.showModal();
+  $('cancel-ticket-delete').focus();
+}
+
+if ($('cancel-ticket-delete')) $('cancel-ticket-delete').addEventListener('click', () => $('ticket-delete-dialog').close());
+if ($('ticket-delete-dialog')) {
+  $('ticket-delete-dialog').addEventListener('close', () => { pendingDeleteId = null; });
+  $('ticket-delete-dialog').addEventListener('cancel', event => {
+    if ($('ticket-delete-dialog').dataset.deleted === 'true') { event.preventDefault(); location.href = '/tickets'; }
+  });
+}
+
 if (document.body.dataset.ticket) loadDetail();

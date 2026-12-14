@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS tickets (
   assigned_staff_id INTEGER REFERENCES users(id),
   subject TEXT NOT NULL, description TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','resolved','closed')),
-  created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT);
 CREATE TABLE IF NOT EXISTS comments (
   id INTEGER PRIMARY KEY, ticket_id INTEGER NOT NULL REFERENCES tickets(id),
   author_id INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL, created_at TEXT NOT NULL);
@@ -29,4 +29,3 @@ CREATE INDEX IF NOT EXISTS ix_t_staff ON tickets(assigned_staff_id, updated_at);
 CREATE INDEX IF NOT EXISTS ix_t_status ON tickets(status, category_id);
 CREATE INDEX IF NOT EXISTS ix_c_ticket ON comments(ticket_id, created_at);
 CREATE INDEX IF NOT EXISTS ix_e_ticket ON ticket_events(ticket_id, created_at);
-  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT);

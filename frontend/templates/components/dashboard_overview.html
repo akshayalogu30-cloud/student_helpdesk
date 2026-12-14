@@ -1,0 +1,52 @@
+{% from "components/icon.html" import icon %}
+<section class="dashboard-welcome">
+  <div>
+    <p id="dashboard-date" class="dashboard-eyebrow">Loading today's date...</p>
+    <h1>Hey {{ g.user['name'] }}</h1>
+    <p class="dashboard-subtitle">
+      {% if g.user['role'] == 'student' %}Here is the latest on your requests.{% elif g.user['role'] == 'staff' %}Here is the work assigned to you.{% else %}Here is the current helpdesk activity.{% endif %}
+    </p>
+  </div>
+  <nav class="dashboard-actions" aria-label="Quick actions">
+    {% if g.user['role'] == 'student' %}<a class="action-link action-primary" href="/tickets/new">{{ icon('plus') }}New ticket</a>
+    {% elif g.user['role'] == 'admin' %}<a class="action-link action-primary" href="/admin/users">{{ icon('users') }}Manage users</a>
+    {% else %}<a class="action-link action-primary" href="/staff/assigned">{{ icon('ticket') }}View assigned</a>{% endif %}
+    <a class="action-link action-secondary" href="/tickets">View tickets {{ icon('arrow') }}</a>
+  </nav>
+</section>
+
+<section class="status-summary-grid" aria-label="Ticket totals by status">
+  {% for status, label, icon_name in [('open','Open','open'),('in_progress','In progress','progress'),('resolved','Resolved','check'),('closed','Closed','archive')] %}
+  <article class="summary-card status-{{ status }}">
+    <div class="summary-card-top"><span class="summary-icon">{{ icon(icon_name) }}</span><span class="summary-label">{{ label }}</span></div>
+    <div class="summary-card-bottom"><strong id="count-{{ status }}" class="summary-count skeleton" aria-label="Loading count">&nbsp;</strong><span class="summary-ring" id="ring-{{ status }}" aria-hidden="true"></span></div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="dashboard-insights">
+  <article class="portal-panel attention-panel">
+    <div class="portal-panel-heading"><div><p class="dashboard-eyebrow">Next steps</p><h2>Needs attention</h2></div><span id="attention-count" class="panel-count skeleton" aria-label="Loading count">&nbsp;</span></div>
+    <p id="attention-description" class="panel-description">
+      {% if g.user['role'] == 'student' %}Resolved tickets waiting for you to close.{% elif g.user['role'] == 'staff' %}Assigned Open tickets waiting for you to start.{% else %}Open tickets without an assignee.{% endif %}
+    </p>
+    <div id="attention-list" class="attention-list" aria-live="polite">
+      {% for _ in range(3) %}<div class="skeleton-row" aria-hidden="true"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line short"></span></div>{% endfor %}
+    </div>
+  </article>
+
+  <article class="portal-panel category-panel">
+    <div class="portal-panel-heading"><div><p class="dashboard-eyebrow">Your ticket mix</p><h2>By category</h2></div>{{ icon('chart','panel-heading-icon') }}</div>
+    <div id="category-chart" class="category-chart" aria-live="polite">
+      {% for _ in range(4) %}<div class="skeleton-row" aria-hidden="true"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-bar"></span></div>{% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="portal-panel recent-panel" aria-labelledby="recent-heading">
+  <div class="portal-panel-heading"><div><p class="dashboard-eyebrow">Latest updates</p><h2 id="recent-heading">Recent activity</h2></div><a class="text-link" href="/tickets">See all tickets {{ icon('arrow') }}</a></div>
+  <ol id="recent-activity" class="recent-activity" aria-live="polite">
+    {% for _ in range(5) %}<li class="skeleton-row" aria-hidden="true"><span class="skeleton skeleton-dot"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line short"></span></li>{% endfor %}
+  </ol>
+</section>
+<p id="dashboard-error" class="portal-error" role="status" aria-live="polite"></p>

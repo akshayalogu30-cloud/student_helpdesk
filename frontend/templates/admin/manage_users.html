@@ -6,11 +6,11 @@
 
 <section class="admin-panel" aria-labelledby="create-user-heading">
   <div class="section-heading"><div><h2 id="create-user-heading">Create an account</h2><p>New users will be asked to change their temporary password when they sign in.</p></div></div>
-  <form id="user-form" class="user-form">
-    <div class="user-field"><label for="n">Full name</label><input id="n" autocomplete="name" required></div>
-    <div class="user-field"><label for="e">School email</label><input id="e" type="email" autocomplete="email" required></div>
-    <div class="user-field"><label for="r">Account role</label><select id="r"><option value="student">Student</option><option value="staff">Staff</option></select></div>
-    <div class="user-field"><label for="p">Temporary password</label><input id="p" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><small>Use 12–128 characters. Share it privately.</small></div>
+  <form id="user-form" class="user-form" novalidate>
+    <div class="user-field"><label for="n">Full name</label><input id="n" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></div>
+    <div class="user-field"><label for="e">School email</label><input id="e" type="email" autocomplete="email" required aria-describedby="e-email"><span class="err" id="e-email"></span></div>
+    <div class="user-field"><label for="r">Account role</label><select id="r"><option value="student">Student</option><option value="staff">Staff</option></select><span class="err" id="e-role"></span></div>
+    <div class="user-field"><label for="p">Temporary password</label><input id="p" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><span class="err" id="e-temporary_password"></span><small>Use 12â€“128 characters. Share it privately.</small></div>
     <div class="user-form-actions"><button type="submit">Create account</button><p id="msg" role="status" aria-live="polite"></p></div>
   </form>
 </section>
@@ -18,6 +18,7 @@
 <section class="admin-panel user-list-panel" aria-labelledby="user-list-heading">
   <div class="section-heading"><div><h2 id="user-list-heading">Student and staff accounts</h2><p>Activate or deactivate access as needed.</p></div></div>
   <div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="user-list-msg" class="queue-msg" role="status" aria-live="polite"></p>
 </section>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

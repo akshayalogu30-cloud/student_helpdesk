@@ -5,7 +5,8 @@ from utils.validators import text
 
 # (from, to) -> (who may act, note required)
 TRANSITIONS = {("open", "in_progress"): ("staff", False), ("in_progress", "resolved"): ("staff", True),
-               ("resolved", "closed"): ("owner_admin", False), ("resolved", "in_progress"): ("owner_admin", True)}
+               ("resolved", "closed"): ("owner_admin", False), ("resolved", "in_progress"): ("owner_admin", True),
+               ("closed", "in_progress"): ("owner_admin", True)}
 PAGE_SIZE = 20
 
 def _scope(u):

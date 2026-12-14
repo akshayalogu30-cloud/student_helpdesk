@@ -1,2 +1,2 @@
-// Staff "Assigned complaints" page: default the queue to tickets that still need action.
-document.getElementById('f-status').value = 'in_progress';
+// Keep Open tickets visible so Staff can start work from the assigned queue.
+document.getElementById('f-status').value = '';

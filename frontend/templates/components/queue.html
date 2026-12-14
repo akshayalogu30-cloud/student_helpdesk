@@ -1,19 +1,49 @@
-<section class="dashboard-section" aria-labelledby="status-heading">
-  <div class="section-heading"><div><h2 id="status-heading">Status overview</h2></div></div>
-  <div id="counts" class="counts" aria-live="polite" aria-label="Ticket counts by status"></div>
-</section>
+{% from "components/icon.html" import icon %}
+<section class="ticket-explorer" aria-labelledby="ticket-list-heading">
+  <header class="ticket-explorer-heading">
+    <div>
+      {% if g.user['role'] == 'student' %}<p class="dashboard-eyebrow">Your requests</p><h1 id="ticket-list-heading">My tickets</h1><p class="dashboard-subtitle">Search, filter, and follow the progress of your requests.</p>
+      {% elif g.user['role'] == 'staff' %}<p class="dashboard-eyebrow">Your workload</p><h1 id="ticket-list-heading">Assigned tickets</h1><p class="dashboard-subtitle">Review assigned requests and update students as work progresses.</p>
+      {% else %}<p class="dashboard-eyebrow">Helpdesk</p><h1 id="ticket-list-heading">All tickets</h1><p class="dashboard-subtitle">Find requests, review ownership, and keep the queue moving.</p>{% endif %}
+    </div>
+    {% if g.user['role'] == 'student' %}<a class="action-link action-primary" href="/tickets/new">{{ icon('plus') }}Create ticket</a>{% endif %}
+  </header>
 
-<section class="dashboard-section ticket-section" aria-labelledby="tickets-heading">
-  <div class="section-heading ticket-heading"><div><h2 id="tickets-heading">Ticket queue</h2></div></div>
-  <div class="filters dashboard-filters">
-    <label for="f-status">Status</label>
-    <select id="f-status"><option value="">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
-    <label for="f-cat">Category</label><select id="f-cat"><option value="">All categories</option></select>
+  <div class="ticket-toolbar">
+    <label class="ticket-search"><span class="visually-hidden">Search tickets</span>{{ icon('search') }}<input id="ticket-search" type="search" placeholder="Search by subject, category, assignee or ID" autocomplete="off"></label>
+    <label class="category-filter"><span class="visually-hidden">Filter tickets by category</span>{{ icon('tag') }}<select id="f-cat"><option value="">All categories</option></select></label>
+    <div class="view-toggle" role="group" aria-label="Ticket display">
+      <button type="button" class="view-toggle-button is-active" data-view="cards" aria-pressed="true">{{ icon('cards') }}Cards</button>
+      <button type="button" class="view-toggle-button" data-view="table" aria-pressed="false">{{ icon('list') }}Table</button>
+    </div>
   </div>
-  <div class="table-panel">
-    <div class="scroll"><table><thead><tr><th>ID</th><th>Subject</th><th>Category</th><th>Status</th><th>Assignee</th><th>Updated</th>{% if g.user['role'] == 'student' %}<th>Action</th>{% endif %}</tr></thead><tbody id="rows"></tbody></table></div>
-    <p id="queue-msg" class="queue-msg" role="status" aria-live="polite"></p>
-    <p id="empty" hidden>No tickets match these filters. Try another status or category.</p>
-    <div class="pagination"><span id="pageinfo" aria-live="polite"></span><div class="pagination-actions"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
+
+  <div class="status-filter-row" role="group" aria-label="Filter tickets by status">
+    {% for status, label in [('all','All'),('open','Open'),('in_progress','In progress'),('resolved','Resolved'),('closed','Closed')] %}
+    <button type="button" class="status-filter-chip{{ ' is-active' if status == 'all' else '' }}" data-status="{{ status }}" aria-pressed="{{ 'true' if status == 'all' else 'false' }}">
+      <span>{{ label }}</span><span class="filter-count" id="filter-count-{{ status }}">—</span>
+    </button>
+    {% endfor %}
   </div>
+
+  <p id="ticket-list-message" class="queue-msg" role="status" aria-live="polite">Loading tickets...</p>
+  <div id="ticket-cards" class="ticket-card-grid" aria-live="polite">
+    {% for _ in range(4) %}<article class="ticket-card ticket-skeleton" aria-hidden="true"><span class="skeleton skeleton-line short"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-bar"></span></article>{% endfor %}
+  </div>
+  <div id="ticket-table-wrap" class="ticket-table-wrap" hidden>
+    <div class="ticket-table-scroll"><table class="ticket-table"><thead><tr><th>ID</th><th>Subject</th><th>Category</th><th>Status</th><th>Assignee</th><th>Updated</th>{% if g.user['role'] == 'student' %}<th>Action</th>{% endif %}</tr></thead><tbody id="ticket-rows"></tbody></table></div>
+  </div>
+
+  <section id="ticket-empty" class="ticket-empty" hidden aria-live="polite">
+    <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><rect x="19" y="17" width="82" height="66" rx="12"/><path d="M37 38h46M37 51h32M37 64h19"/><circle cx="91" cy="72" r="16"/><path d="m84 72 5 5 9-11"/></svg>
+    <h2 id="ticket-empty-title">No tickets yet</h2>
+    <p id="ticket-empty-copy">When tickets are submitted, they will appear here.</p>
+    <a id="ticket-empty-action" class="action-link action-primary" href="/tickets/new" {% if g.user['role'] != 'student' %}hidden{% endif %}>Create ticket</a>
+  </section>
+
+  <nav class="ticket-pagination" aria-label="Ticket pages">
+    <span id="pageinfo" aria-live="polite">Loading page...</span>
+    <div class="pagination-actions"><button id="prev" type="button" disabled>Previous</button><button id="next" type="button" disabled>Next</button></div>
+  </nav>
 </section>
+{% if g.user['role'] == 'student' %}{% include "components/ticket_delete_dialog.html" %}{% endif %}

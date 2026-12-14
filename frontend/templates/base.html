@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
 </head><body data-role="{{ g.user['role'] if g.user else '' }}" {% block bodyattr %}{% endblock %}>
 <div class="shell{{ '' if g.user else ' anon' }}">
   {% if g.user %}<aside class="side" aria-label="Main menu">{% include "components/sidebar.html" %}</aside>{% endif %}
